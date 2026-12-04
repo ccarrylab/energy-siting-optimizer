@@ -2,6 +2,8 @@ import { useState } from 'react'
 import axios from 'axios'
 import './App.css'
 
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+
 interface SitingScore {
   overall_score: number
   resource_score: number
@@ -11,66 +13,139 @@ interface SitingScore {
   notes: string[]
 }
 
-function App() {
-  const [form, setForm] = useState({
-    latitude: 39.9526,
-    longitude: -75.1652,
-    name: 'Philadelphia Area',
-    solar_irradiance: 4.6,
-    wind_speed: 5.8,
-    land_cost_per_acre: 8500,
-    grid_distance_km: 12.5,
-    project_type: 'solar',
-    capacity_mw: 75,
-  })
+// Form values stay as strings while editing so an empty field can be
+// reported as missing instead of silently becoming 0.
+interface FormState {
+  name: string
+  project_type: string
+  latitude: string
+  longitude: string
+  capacity_mw: string
+  solar_irradiance: string
+  wind_speed: string
+  land_cost_per_acre: string
+  grid_distance_km: string
+}
 
+const INITIAL_FORM: FormState = {
+  name: 'Philadelphia Area',
+  project_type: 'solar',
+  latitude: '39.9526',
+  longitude: '-75.1652',
+  capacity_mw: '75',
+  solar_irradiance: '4.6',
+  wind_speed: '5.8',
+  land_cost_per_acre: '8500',
+  grid_distance_km: '12.5',
+}
+
+const NUMERIC_LABELS: Record<Exclude<keyof FormState, 'name' | 'project_type'>, string> = {
+  latitude: 'Latitude',
+  longitude: 'Longitude',
+  capacity_mw: 'Capacity (MW)',
+  solar_irradiance: 'Solar irradiance',
+  wind_speed: 'Wind speed',
+  land_cost_per_acre: 'Land cost',
+  grid_distance_km: 'Distance to grid',
+}
+
+// FastAPI returns validation errors as a list: [{ loc: ['body', 'field'], msg: '...' }]
+interface ValidationIssue {
+  loc?: unknown[]
+  msg?: unknown
+}
+
+function formatApiError(detail: unknown): string {
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail)) {
+    return detail
+      .map((issue: ValidationIssue) => {
+        const field = Array.isArray(issue?.loc) ? issue.loc.slice(1).join('.') : ''
+        const msg = typeof issue?.msg === 'string' ? issue.msg : 'is invalid'
+        return field ? `${field}: ${msg}` : msg
+      })
+      .join('; ')
+  }
+  return 'The request failed. Check the values and try again.'
+}
+
+type BuildResult = { payload: object } | { error: string }
+
+// Returns the payload, or an error message for the first field that is blank or not a number.
+function buildPayload(form: FormState): BuildResult {
+  const numbers: Record<string, number> = {}
+  for (const key of Object.keys(NUMERIC_LABELS) as (keyof typeof NUMERIC_LABELS)[]) {
+    const raw = form[key].trim()
+    if (raw === '') return { error: `${NUMERIC_LABELS[key]} is required.` }
+    const value = Number(raw)
+    if (!Number.isFinite(value)) return { error: `${NUMERIC_LABELS[key]} must be a number.` }
+    numbers[key] = value
+  }
+
+  return {
+    payload: {
+      location: {
+        latitude: numbers.latitude,
+        longitude: numbers.longitude,
+        name: form.name,
+      },
+      resource: {
+        solar_irradiance: numbers.solar_irradiance,
+        wind_speed: numbers.wind_speed,
+        land_cost_per_acre: numbers.land_cost_per_acre,
+        grid_distance_km: numbers.grid_distance_km,
+      },
+      project_type: form.project_type,
+      capacity_mw: numbers.capacity_mw,
+    },
+  }
+}
+
+function App() {
+  const [form, setForm] = useState<FormState>(INITIAL_FORM)
   const [result, setResult] = useState<SitingScore | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target
-    setForm(prev => ({
-      ...prev,
-      [name]: name === 'project_type' || name === 'name' ? value : Number(value)
-    }))
+    setForm(prev => ({ ...prev, [name]: value }))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setLoading(true)
-    setError(null)
     setResult(null)
+    setError(null)
 
+    const built = buildPayload(form)
+    if ('error' in built) {
+      setError(built.error)
+      return
+    }
+
+    setLoading(true)
     try {
-      const payload = {
-        location: {
-          latitude: form.latitude,
-          longitude: form.longitude,
-          name: form.name,
-        },
-        resource: {
-          solar_irradiance: form.solar_irradiance,
-          wind_speed: form.wind_speed,
-          land_cost_per_acre: form.land_cost_per_acre,
-          grid_distance_km: form.grid_distance_km,
-        },
-        project_type: form.project_type,
-        capacity_mw: form.capacity_mw,
-      }
-
       const res = await axios.post<SitingScore>(
-        'http://localhost:8000/api/v1/siting/score',
-        payload
+        `${API_URL}/api/v1/siting/score`,
+        built.payload
       )
       setResult(res.data)
-    } catch (err: any) {
-      setError(err.response?.data?.detail || err.message || 'Request failed')
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        setError(
+          err.response
+            ? formatApiError((err.response.data as { detail?: unknown } | undefined)?.detail)
+            : `Could not reach the API at ${API_URL}.`
+        )
+      } else {
+        setError('Something unexpected went wrong.')
+      }
     } finally {
       setLoading(false)
     }
   }
 
+  // Colors mirror the recommendation thresholds in backend/app/services/optimizer.py
   const getScoreColor = (score: number) => {
     if (score >= 75) return '#16a34a'
     if (score >= 55) return '#2563eb'
@@ -115,7 +190,7 @@ function App() {
 
           <label>
             Capacity (MW)
-            <input type="number" name="capacity_mw" value={form.capacity_mw} onChange={handleChange} />
+            <input type="number" step="any" name="capacity_mw" value={form.capacity_mw} onChange={handleChange} />
           </label>
 
           <h3>Resource Data</h3>
@@ -132,7 +207,7 @@ function App() {
 
           <label>
             Land Cost ($/acre)
-            <input type="number" name="land_cost_per_acre" value={form.land_cost_per_acre} onChange={handleChange} />
+            <input type="number" step="any" name="land_cost_per_acre" value={form.land_cost_per_acre} onChange={handleChange} />
           </label>
 
           <label>
