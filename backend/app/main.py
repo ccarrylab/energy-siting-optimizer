@@ -1,7 +1,17 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.models.siting import SitingRequest, SitingScore
 from app.services.optimizer import calculate_siting_score
+
+# Comma-separated list, e.g. "http://localhost:5173,https://siting.example.com"
+DEFAULT_CORS_ORIGINS = "http://localhost:5173"
+cors_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", DEFAULT_CORS_ORIGINS).split(",")
+    if origin.strip()
+]
 
 app = FastAPI(
     title="Energy Siting Optimizer",
@@ -11,10 +21,9 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=cors_origins,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 @app.get("/health")

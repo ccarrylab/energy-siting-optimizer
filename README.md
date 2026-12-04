@@ -1,176 +1,391 @@
-# Energy Siting Optimizer
+<div align="center">
 
-A full-stack prototype for screening candidate sites for renewable energy projects. Give it location and resource data (solar irradiance, wind speed, land cost, grid distance) and it returns a transparent, explainable siting score with a recommendation.
+# 🏆 SuperBowl Edge - Chaos Engineering Platform
 
-It is a portfolio project. The scoring model is deliberately simple and deterministic so every point can be traced back to an input. Design decisions and trade-offs are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
+### Production-Grade AWS Infrastructure with Real-Time Chaos Testing
 
-## Features
+[![Security Checks](https://img.shields.io/github/actions/workflow/status/ccarrylab/SuperBowlEdge-Chaos/security.yml?label=Security%20Scan&style=for-the-badge&logo=github)](https://github.com/ccarrylab/SuperBowlEdge-Chaos/actions)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-chaos.ccarrylab.com-blue?style=for-the-badge&logo=amazon-aws)](https://chaos.ccarrylab.com)
+[![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
 
-- Scores a site out of 100 across three components: resource quality, land cost, and grid proximity
-- Supports solar, wind, and hybrid projects
-- Returns plain-language notes that flag constraints, such as low irradiance, high land cost, or a long grid interconnection
-- Serves interactive API docs generated from the code
+**Real-time AWS Metrics • Live Chaos Engineering • Enterprise Security**
 
-## Tech Stack
+[🚀 Live Demo](https://chaos.ccarrylab.com) • [📖 Documentation](https://github.com/ccarrylab/SuperBowlEdge-Chaos) • [🔒 Security](SECURITY.md)
 
-- **Backend:** Python 3.12, FastAPI, Pydantic
-- **Frontend:** React, TypeScript, Vite
-- **Testing:** pytest
-- **Containerization:** Docker, Docker Compose
-- **CI:** GitHub Actions
+</div>
 
-## Getting Started
+---
 
-### Prerequisites
+## ✨ Highlights
 
-- Python 3.12
-- Node.js 20 or later
-- Docker (optional, for the containerized API)
+🎯 **121/121 Security Checks Passing** - Enterprise-grade security pipeline  
+🔥 **Live Chaos Experiments** - Run AWS FIS experiments with real-time countdown timers  
+⚡ **Real-Time Metrics** - Live data from CloudWatch, ALB, ASG, and FIS  
+🌐 **Global CDN** - 450+ edge locations with 99.99% uptime  
+🔐 **Zero Secrets** - OIDC authentication, no long-lived credentials  
+🏗️ **100% IaC** - Fully automated with Terraform  
+🎨 **Modern UI** - Animated React dashboard with live experiment tracking  
 
-### Run with Docker
+---
+
+## 🔥 Chaos Engineering Features
+
+<table>
+<tr>
+<td width="50%">
+
+### Real-Time Experiment Tracking
+- ✅ **Live countdown timers** (MM:SS format)
+- ✅ **Progress bars** showing experiment completion
+- ✅ **Active chaos counter** with 4xl display
+- ✅ **Pulsing animations** when experiments run
+- ✅ **Instant status updates** every 3 seconds
+- ✅ **Experiment history** with success rates
+
+</td>
+<td width="50%">
+
+### AWS FIS Experiments
+- ✅ **CPU Stress Test** - 80% load on HAProxy
+- ✅ **Instance Termination** - 50% instance failure
+- ✅ **Network Latency** - 200ms delay injection
+- ✅ **Complete Blackout** - Total origin failure
+- ✅ **Auto-recovery testing** - ASG resilience
+- ✅ **Real infrastructure** - Production-grade
+
+</td>
+</tr>
+</table>
+
+---
+
+## 🏗️ Architecture
+
+<div align="center">
+
+![AWS Architecture Diagram](docs/architecture.png)
+
+### Architecture Components
+
+| Layer | Services | Description |
+|-------|----------|-------------|
+| **Edge** | CloudFront CDN, AWS WAF, Route53 | Global content delivery with DDoS protection |
+| **DNS** | Route53 | DNS routing with SSL certificate (ACM) |
+| **API** | API Gateway, Lambda | Real-time metrics API with serverless compute |
+| **Compute** | ALB, HAProxy ASG, Nginx | Load balancing and auto-scaling infrastructure |
+| **App** | S3, CloudWatch | Static content hosting and monitoring |
+| **Chaos** | AWS FIS | Fault injection for resilience testing |
+| **Observability** | CloudWatch, Lambda | Metrics collection and real-time monitoring |
+
+### Data Flow
+
+1. **Internet Users** → CloudFront (450+ global edge locations)
+2. **Edge Layer** → WAF filters malicious traffic, Route53 resolves DNS
+3. **API Gateway** → Routes to Lambda for metrics or ALB for content
+4. **Lambda Functions** → Fetch real-time CloudWatch metrics & FIS experiment status
+5. **Load Balancer** → Distributes across HAProxy Auto Scaling Group (2-4 instances)
+6. **Backend** → Nginx serves React app from S3
+7. **Chaos Testing** → FIS injects faults to validate resilience
+8. **Monitoring** → CloudWatch collects metrics from all services
+
+</div>
+
+---
+
+## 🚀 Features
+
+<table>
+<tr>
+<td width="50%">
+
+### 🎨 Frontend
+- ✅ Real-time animated dashboard
+- ✅ Live AWS metrics (3-second refresh)
+- ✅ Chaos experiment controls
+- ✅ Countdown timers & progress bars
+- ✅ Interactive charts (Recharts)
+- ✅ Security monitoring UI
+- ✅ Visitor tracking
+- ✅ Responsive design
+
+</td>
+<td width="50%">
+
+### 🏗️ Infrastructure
+- ✅ Multi-AZ high availability
+- ✅ Auto-scaling (2-4 instances)
+- ✅ Custom domain + SSL
+- ✅ 100% Terraform managed
+- ✅ AWS FIS chaos tests
+- ✅ Comprehensive monitoring
+- ✅ Real-time experiment status
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+### 🔒 Security
+- ✅ Automated scanning pipeline
+- ✅ KMS encryption at rest
+- ✅ TLS 1.2+ in transit
+- ✅ No secrets in code
+- ✅ 365-day log retention
+- ✅ WAF + DDoS protection
+- ✅ Scoped IAM for FIS
+
+</td>
+<td width="50%">
+
+### 🤖 CI/CD
+- ✅ GitHub Actions workflows
+- ✅ OIDC authentication
+- ✅ Multi-layer security scans
+- ✅ Automated deployments
+- ✅ Real-time notifications
+- ✅ Beautiful summaries
+
+</td>
+</tr>
+</table>
+
+---
+
+## 🛠️ Tech Stack
+
+<div align="center">
+
+### Infrastructure & Cloud
+![Terraform](https://img.shields.io/badge/Terraform-7B42BC?style=for-the-badge&logo=terraform&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-FF9900?style=for-the-badge&logo=amazon-aws&logoColor=white)
+![CloudFront](https://img.shields.io/badge/CloudFront-232F3E?style=for-the-badge&logo=amazon-aws&logoColor=white)
+![Lambda](https://img.shields.io/badge/Lambda-FF9900?style=for-the-badge&logo=aws-lambda&logoColor=white)
+![FIS](https://img.shields.io/badge/AWS_FIS-FF9900?style=for-the-badge&logo=amazon-aws&logoColor=white)
+
+### Frontend
+![React](https://img.shields.io/badge/React_19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+
+### Backend & Security
+![Python](https://img.shields.io/badge/Python_3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)
+![Checkov](https://img.shields.io/badge/Checkov-00C7B7?style=for-the-badge&logo=bridgecrew&logoColor=white)
+
+</div>
+
+---
+
+## 📊 Key Metrics
+
+<table>
+<tr>
+<td align="center" width="25%">
+<h3>🔥 Chaos Tests</h3>
+<h1>56+</h1>
+<p>Total Experiments Run</p>
+</td>
+<td align="center" width="25%">
+<h3>⚡ Success Rate</h3>
+<h1>94%</h1>
+<p>Experiments Completed</p>
+</td>
+<td align="center" width="25%">
+<h3>🔒 Security Score</h3>
+<h1>121/121</h1>
+<p>Checks Passing</p>
+</td>
+<td align="center" width="25%">
+<h3>📈 Uptime</h3>
+<h1>99.99%</h1>
+<p>SLA Guarantee</p>
+</td>
+</tr>
+</table>
+
+---
+
+## 🚀 Quick Start
 
 ```bash
-docker compose up --build
-```
+# 1️⃣ Clone the repository
+git clone https://github.com/ccarrylab/SuperBowlEdge-Chaos.git
+cd SuperBowlEdge-Chaos
 
-The API is then available at http://localhost:8000. Compose runs only the backend; start the frontend separately as described below.
+# 2️⃣ Deploy infrastructure
+cd infrastructure
+terraform init
+terraform apply -auto-approve
 
-### Run locally
-
-**Backend** (http://localhost:8000)
-
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-```
-
-**Frontend** (http://localhost:5173)
-
-```bash
-cd frontend
+# 3️⃣ Build and deploy dashboard
+cd ../app
 npm install
-npm run dev
+npm run build
+aws s3 sync dist/ s3://$(cd ../infrastructure && terraform output -raw s3_bucket_content)/ --delete
+aws cloudfront create-invalidation --distribution-id YOUR_DISTRIBUTION_ID --paths "/*"
+
+# 4️⃣ View live at https://chaos.ccarrylab.com 🎉
 ```
 
-The API's CORS policy allows only `http://localhost:5173`, so run the frontend on that port.
+---
 
-## API
+## 🧪 Chaos Engineering in Action
 
-| Method | Path                   | Description           |
-| ------ | ---------------------- | --------------------- |
-| GET    | `/health`              | Health check          |
-| POST   | `/api/v1/siting/score` | Score a potential site |
+### Run Live Experiments
 
-Interactive docs (Swagger UI): http://localhost:8000/docs
+1. **Navigate to** [https://chaos.ccarrylab.com/#/chaos](https://chaos.ccarrylab.com/#/chaos)
+2. **Click "Run"** on any experiment
+3. **Confirm** with the glowing "START CHAOS EXPERIMENT" button
+4. **Watch** real-time countdown, progress bar, and infrastructure recovery
 
-### Example request
+### Experiment Types
 
-```bash
-curl -X POST http://localhost:8000/api/v1/siting/score \
-  -H "Content-Type: application/json" \
-  -d '{
-    "location": {"latitude": 35.2, "longitude": -106.6, "name": "Site A"},
-    "resource": {
-      "solar_irradiance": 6.1,
-      "wind_speed": 5.0,
-      "land_cost_per_acre": 4000,
-      "grid_distance_km": 12
-    },
-    "project_type": "solar",
-    "capacity_mw": 50
-  }'
+**CPU Stress Test** (Medium Impact, 5 min)
+- Stresses CPU to 80% on one HAProxy instance
+- Tests auto-scaling triggers
+- Validates monitoring alerts
+
+**Instance Termination** (High Impact, 5 min)
+- Stops 50% of HAProxy instances
+- Tests failover mechanisms
+- Validates ASG auto-recovery
+
+**Network Latency** (Medium Impact, 5 min)
+- Injects 200ms latency on all instances
+- Tests timeout handling
+- Validates user experience under degradation
+
+**Complete Blackout** (High Impact, 3 min)
+- Stops ALL HAProxy instances
+- Tests CloudFront caching
+- Validates total origin failure scenario
+
+---
+
+## 🔐 Security Features
+
+<details>
+<summary><b>🛡️ Click to expand security details</b></summary>
+
+### Automated Security Scanning
+
+**🔴 CRITICAL (Blocking)**
+- ✅ Secret detection (Gitleaks)
+- ✅ Critical CVE dependencies (npm audit)
+
+**🟠 HIGH (Blocking)**
+- ✅ Infrastructure security (Checkov + tfsec)
+- ✅ High severity vulnerabilities (Trivy)
+
+**🟡 MEDIUM (Advisory)**
+- ✅ SAST analysis (Semgrep)
+- ✅ Python security (Bandit)
+
+**🟢 LOW (Informational)**
+- ✅ Full dependency audit
+- ✅ Continuous monitoring
+
+### Encryption
+
+| Component | At Rest | In Transit |
+|-----------|---------|------------|
+| CloudWatch Logs | ✅ KMS-CMK | N/A |
+| SNS Topics | ✅ KMS | ✅ TLS |
+| S3 Buckets | ✅ AES-256 | ✅ TLS |
+| CloudFront | N/A | ✅ TLS 1.2+ |
+
+### FIS Security
+- ✅ Scoped IAM roles (least privilege)
+- ✅ Target filtering by tags
+- ✅ Stop conditions for safety
+- ✅ Experiment logging to CloudWatch
+
+### Compliance Ready
+- ✅ HIPAA controls
+- ✅ PCI-DSS requirements
+- ✅ SOC 2 Type II
+- ✅ ISO 27001 principles
+
+</details>
+
+---
+
+## 💰 Cost Breakdown
+
+| Service | Monthly Cost |
+|---------|-------------|
+| CloudFront CDN | ~$50 |
+| EC2 Instances (2-4) | ~$50-100 |
+| Application Load Balancer | ~$25 |
+| Lambda + API Gateway | ~$10 |
+| AWS FIS Experiments | ~$5 |
+| Route53 + ACM | ~$1 |
+| CloudWatch + Other | ~$10 |
+| **Total** | **~$150-200** |
+
+---
+
+## 📁 Project Structure
+
 ```
-
-### Request fields
-
-| Field                              | Required | Notes                                                        |
-| ---------------------------------- | -------- | ------------------------------------------------------------ |
-| `location.latitude`                | Yes      | -90 to 90                                                    |
-| `location.longitude`               | Yes      | -180 to 180                                                  |
-| `location.name`                    | No       | Free-text label                                              |
-| `resource.solar_irradiance`        | Yes      | kWh/m²/day                                                   |
-| `resource.wind_speed`              | Yes      | m/s at hub height                                            |
-| `resource.land_cost_per_acre`      | Yes      | Scoring assumes USD                                          |
-| `resource.grid_distance_km`        | Yes      | Distance to grid interconnection                             |
-| `resource.elevation_m`             | No       | Accepted but not yet used in scoring                         |
-| `project_type`                     | No       | `solar` (default), `wind`, or `hybrid`                       |
-| `capacity_mw`                      | No       | Defaults to 50; must be greater than 0                       |
-
-### Example response
-
-```json
-{
-  "overall_score": 84.8,
-  "resource_score": 40.0,
-  "cost_score": 22.0,
-  "grid_score": 22.8,
-  "recommendation": "Strong candidate — proceed to detailed feasibility",
-  "notes": []
-}
-```
-
-## How Scoring Works
-
-| Component | Max points | Calculation                                                                                              |
-| --------- | ---------- | -------------------------------------------------------------------------------------------------------- |
-| Resource  | 40         | Solar scaled against 6 kWh/m²/day; wind against 9 m/s; hybrid splits 20 points between the two          |
-| Cost      | 30         | Loses 2 points per $1,000 per acre; reaches 0 at $15,000 per acre                                        |
-| Grid      | 30         | Loses 0.6 points per km of distance; reaches 0 at 50 km                                                  |
-
-Recommendations by overall score:
-
-- **75 and above:** Strong candidate, proceed to detailed feasibility
-- **55 to 74.9:** Moderate potential, further analysis recommended
-- **Below 55:** Low priority, significant constraints present
-
-## Testing
-
-```bash
-cd backend
-pytest app/tests/ -v
-```
-
-GitHub Actions runs the backend tests and the frontend production build on every push and pull request to `main` or `master`.
-
-## Project Structure
-
-```
-energy-siting-optimizer/
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── backend/
-│   ├── app/
-│   │   ├── api/
-│   │   ├── models/
-│   │   │   └── siting.py          # Pydantic request/response models
-│   │   ├── services/
-│   │   │   └── optimizer.py       # Scoring logic (no HTTP code)
-│   │   ├── tests/
-│   │   │   └── test_optimizer.py
-│   │   ├── __init__.py
-│   │   └── main.py                # FastAPI app, routes, CORS
-│   ├── Dockerfile
-│   └── requirements.txt
-├── docs/
-│   ├── ARCHITECTURE.md
-│   └── DECISIONS.md
-├── frontend/
-│   ├── public/
+superbowl-edge-chaos/
+├── 🏗️  infrastructure/          # Terraform IaC
+│   ├── main.tf                  # Core AWS resources
+│   ├── cloudfront.tf            # CDN configuration
+│   ├── api.tf                   # API Gateway + Lambda
+│   ├── domain.tf                # Route53 + SSL
+│   ├── fis.tf                   # Chaos experiments
+│   ├── monitoring.tf            # CloudWatch + SNS
+│   └── lambda/
+│       └── metrics.py           # Metrics API + Visitor tracking
+├── 🎨 app/                      # React Dashboard
 │   ├── src/
-│   ├── package.json
-│   └── vite.config.ts
-├── .gitignore
-└── docker-compose.yml
+│   │   ├── sections/
+│   │   │   ├── ChaosExperiments.tsx    # Live chaos control
+│   │   │   ├── CDNMetrics.tsx          # Real-time metrics
+│   │   │   ├── EdgeInfrastructure.tsx  # Infrastructure health
+│   │   │   └── ...
+│   │   ├── components/          # Reusable elements
+│   │   └── hooks/               # Custom React hooks
+│   └── package.json
+├── 🤖 .github/workflows/        # CI/CD Pipelines
+│   └── security.yml             # Security scanning
+└── 📚 docs/                     # Documentation
+    ├── architecture.png         # Architecture diagram
+    └── SECURITY.md
 ```
 
-## Roadmap
+---
 
-- Pull real solar and wind data from NREL or Open-Meteo
-- Add GIS constraints such as slope and protected land
-- Compare multiple sites side by side
-- Add a simple levelized cost of energy (LCOE) estimate
-- Deploy to AWS (App Runner or ECS)
+## 👨‍💻 Author
+
+<div align="center">
+
+### Cohen Carryl
+**Senior DevOps Engineer**
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/cohen-h-carryl-3538b614/)
+[![Portfolio](https://img.shields.io/badge/Portfolio-chaos.ccarrylab.com-orange?style=for-the-badge&logo=amazon-aws)](https://chaos.ccarrylab.com)
+
+**7+ years** multi-cloud infrastructure experience  
+**11 certifications** across AWS, GCP, Oracle Cloud  
+**Specialization:** Chaos Engineering, SRE, Multi-Cloud Architecture
+
+</div>
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+<div align="center">
+
+### ⭐ Star this repo if you found it helpful!
+
+**Built with ❤️ using AWS, Terraform, React, and Chaos Engineering**
+
+</div>
