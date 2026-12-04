@@ -1,38 +1,41 @@
 # Architecture
 
-## Overview
+## Layers
 
-Layered design with clear separation of concerns:
+1. **API** (`app/main.py`) — HTTP interface, validation, CORS
+2. **Models** (`app/models/`) — Pydantic request/response contracts
+3. **Services** (`app/services/`) — Pure scoring logic (no HTTP awareness)
+4. **Tests** — Unit tests against the service layer + API contract tests
 
-1. API Layer (app/main.py) – HTTP interface, validation, CORS
-2. Domain Models (app/models/) – Pydantic models that define the contract
-3. Services (app/services/) – Pure business logic (no HTTP knowledge)
-4. Tests – Unit tests against the service layer
+## Why FastAPI
 
-## Key Design Decisions
+- Automatic OpenAPI docs
+- Native Pydantic validation
+- Easy to extend with async external data sources later
 
-### Why FastAPI?
-- Excellent developer experience and automatic OpenAPI docs
-- Native Pydantic integration gives strong runtime validation
-- Async-ready if we later need external weather/GIS services
+## Scoring Design
 
-### Scoring Approach
-The scoring function is intentionally simple and transparent:
-- Resource quality (0–40 points)
-- Land cost attractiveness (0–30 points)
-- Grid proximity (0–30 points)
+The score is intentionally simple and deterministic:
 
-This makes the system easy to explain, test, and extend. In production these inputs would come from richer data sources (NREL, GIS layers, transmission data, etc.).
+- Resource quality (0–40)
+- Land cost attractiveness (0–30)
+- Grid proximity (0–30)
 
-### Trade-offs Made
-- No authentication (prototype scope)
-- No database (stateless scoring is sufficient)
-- Frontend talks directly to the API
-- Deterministic scoring prioritized over ML for explainability
+Every point can be traced to an input. In a production system these inputs would come from NREL, GIS layers, and transmission data.
+
+## Trade-offs
+
+| Decision              | Rationale                              |
+|-----------------------|----------------------------------------|
+| No auth               | Prototype scope                        |
+| No database           | Stateless scoring is sufficient        |
+| Deterministic scoring | Explainability over ML                 |
+| Frontend → API direct | Keeps the prototype simple             |
 
 ## Future Extensions
-- Real solar/wind data from NREL or Open-Meteo
-- GIS constraints (slope, protected land, etc.)
+
+- Real resource data (NREL / Open-Meteo)
+- GIS constraints
 - Multi-site comparison
-- Simple LCOE estimate
-- Deploy to AWS (App Runner or ECS)
+- LCOE estimate
+- AWS deployment (App Runner or ECS)
