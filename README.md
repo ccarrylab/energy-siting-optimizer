@@ -1,191 +1,158 @@
 # Energy Siting Optimizer
 
-A full-stack prototype for screening candidate sites for renewable energy projects. Give it location and resource data (solar irradiance, wind speed, land cost, grid distance) and it returns a transparent, explainable siting score with a recommendation.
+Full-stack prototype that scores candidate sites for renewable energy projects.
 
-It is a portfolio project. The scoring model is deliberately simple and deterministic so every point can be traced back to an input. Design decisions and trade-offs are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md](docs/DECISIONS.md).
+Provide location and resource inputs (solar irradiance, wind speed, land cost, grid distance). The API returns a transparent 0–100 score with component breakdown and a plain-language recommendation.
+
+This is a portfolio project. The scoring model is intentionally simple and deterministic so every point can be traced to an input. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md](docs/DECISIONS.md) for design choices.
 
 ## Features
 
-- Scores a site out of 100 across three components: resource quality, land cost, and grid proximity
-- Supports solar, wind, and hybrid projects
-- Returns plain-language notes that flag constraints, such as low irradiance, high land cost, or a long grid interconnection
-- Serves interactive API docs generated from the code
+- Scores sites out of 100 across resource quality, land cost, and grid proximity
+- Supports solar, wind, and hybrid project types
+- Returns constraint notes (low irradiance, high land cost, long interconnection, etc.)
+- Interactive OpenAPI docs at /docs
 
 ## Tech Stack
 
-- **Backend:** Python 3.12, FastAPI, Pydantic
-- **Frontend:** React, TypeScript, Vite
-- **Testing:** pytest
-- **Containerization:** Docker, Docker Compose
-- **CI:** GitHub Actions
+| Layer        | Stack                          |
+|--------------|--------------------------------|
+| Backend      | Python 3.12, FastAPI, Pydantic |
+| Frontend     | React, TypeScript, Vite        |
+| Tests        | pytest                         |
+| Containers   | Docker, Docker Compose         |
+| CI           | GitHub Actions                 |
 
-## Getting Started
+## Quick Start
 
 ### Prerequisites
 
 - Python 3.12
-- Node.js 20 or later
-- Docker (optional, for the containerized API)
+- Node.js 20+
+- Docker (optional)
 
-### Run with Docker
+### Docker (API only)
 
-```bash
-docker compose up --build
-```
+    docker compose up --build
 
-The API is then available at http://localhost:8000. Compose runs only the backend; start the frontend separately as described below.
+API available at http://localhost:8000
 
-### Run locally
+### Local development
 
-**Backend** (http://localhost:8000)
+**Backend**
 
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-```
+    cd backend
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+    uvicorn app.main:app --reload --port 8000
 
-**Frontend** (http://localhost:5173)
+**Frontend**
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+    cd frontend
+    npm install
+    npm run dev
 
-The frontend calls `http://localhost:8000` by default. To point it elsewhere, create `frontend/.env.local` with `VITE_API_URL=https://your-api.example.com`.
+Frontend defaults to http://localhost:8000. Override with frontend/.env.local:
 
-The API accepts cross-origin requests only from the origins in `CORS_ORIGINS` (comma-separated). It defaults to `http://localhost:5173`. To allow another frontend, set it before starting the API, for example `CORS_ORIGINS=https://siting.example.com uvicorn app.main:app`, or in your shell before `docker compose up`.
+    VITE_API_URL=https://your-api.example.com
+
+CORS is controlled by the CORS_ORIGINS environment variable (comma-separated). Default: http://localhost:5173.
 
 ## API
 
-| Method | Path                   | Description           |
-| ------ | ---------------------- | --------------------- |
-| GET    | `/health`              | Health check          |
-| POST   | `/api/v1/siting/score` | Score a potential site |
+| Method | Path                     | Description              |
+|--------|--------------------------|--------------------------|
+| GET    | /health                  | Health check             |
+| POST   | /api/v1/siting/score     | Score a candidate site   |
 
-Interactive docs (Swagger UI): http://localhost:8000/docs
+Swagger UI: http://localhost:8000/docs
 
-### Example request
+### Example
 
-```bash
-curl -X POST http://localhost:8000/api/v1/siting/score \
-  -H "Content-Type: application/json" \
-  -d '{
-    "location": {"latitude": 35.2, "longitude": -106.6, "name": "Site A"},
-    "resource": {
-      "solar_irradiance": 6.1,
-      "wind_speed": 5.0,
-      "land_cost_per_acre": 4000,
-      "grid_distance_km": 12
-    },
-    "project_type": "solar",
-    "capacity_mw": 50
-  }'
-```
+    curl -X POST http://localhost:8000/api/v1/siting/score \
+      -H "Content-Type: application/json" \
+      -d '{
+        "location": {
+          "latitude": 33.45,
+          "longitude": -112.07,
+          "name": "Phoenix Area"
+        },
+        "resource": {
+          "solar_irradiance": 6.2,
+          "wind_speed": 3.5,
+          "land_cost_per_acre": 4500,
+          "grid_distance_km": 8.0
+        },
+        "project_type": "solar",
+        "capacity_mw": 100
+      }'
 
-### Request fields
+Example response:
 
-| Field                              | Required | Notes                                                        |
-| ---------------------------------- | -------- | ------------------------------------------------------------ |
-| `location.latitude`                | Yes      | -90 to 90                                                    |
-| `location.longitude`               | Yes      | -180 to 180                                                  |
-| `location.name`                    | No       | Free-text label                                              |
-| `resource.solar_irradiance`        | Yes      | kWh/m²/day                                                   |
-| `resource.wind_speed`              | Yes      | m/s at hub height                                            |
-| `resource.land_cost_per_acre`      | Yes      | Scoring assumes USD                                          |
-| `resource.grid_distance_km`        | Yes      | Distance to grid interconnection                             |
-| `resource.elevation_m`             | No       | Accepted but not yet used in scoring                         |
-| `project_type`                     | No       | `solar` (default), `wind`, or `hybrid`                       |
-| `capacity_mw`                      | No       | Defaults to 50; must be greater than 0. Accepted but not yet used in scoring |
+    {
+      "overall_score": 89.2,
+      "resource_score": 40.0,
+      "cost_score": 21.0,
+      "grid_score": 28.2,
+      "recommendation": "Strong candidate — proceed to detailed feasibility",
+      "notes": []
+    }
 
-### Example response
+## Scoring Model
 
-```json
-{
-  "overall_score": 84.8,
-  "resource_score": 40.0,
-  "cost_score": 22.0,
-  "grid_score": 22.8,
-  "recommendation": "Strong candidate — proceed to detailed feasibility",
-  "notes": []
-}
-```
+| Component | Max | Logic |
+|-----------|-----|-------|
+| Resource  | 40  | Solar scaled to 6 kWh/m²/day; wind to 9 m/s; hybrid splits 20/20 |
+| Cost      | 30  | -2 points per $1,000/acre; 0 at $15,000/acre |
+| Grid      | 30  | -0.6 points per km; 0 at 50 km |
 
-## How Scoring Works
+Recommendation thresholds:
 
-| Component | Max points | Calculation                                                                                              |
-| --------- | ---------- | -------------------------------------------------------------------------------------------------------- |
-| Resource  | 40         | Solar scaled against 6 kWh/m²/day; wind against 9 m/s; hybrid splits 20 points between the two          |
-| Cost      | 30         | Loses 2 points per $1,000 per acre; reaches 0 at $15,000 per acre                                        |
-| Grid      | 30         | Loses 0.6 points per km of distance; reaches 0 at 50 km                                                  |
-
-Recommendations by overall score:
-
-- **75 and above:** Strong candidate, proceed to detailed feasibility
-- **55 to 74.9:** Moderate potential, further analysis recommended
-- **Below 55:** Low priority, significant constraints present
+- **≥ 75** — Strong candidate, proceed to detailed feasibility
+- **55–74.9** — Moderate potential, further analysis recommended
+- **< 55** — Low priority, significant constraints present
 
 ## Testing
 
-```bash
-cd backend
-pip install -r requirements-dev.txt
-pytest app/tests/ -v
-```
+    cd backend
+    pip install -r requirements-dev.txt
+    pytest app/tests/ -v
 
-Frontend checks:
+Frontend:
 
-```bash
-cd frontend
-npm run lint
-npm run build
-```
+    cd frontend
+    npm run lint
+    npm run build
 
-GitHub Actions runs the backend tests, lints and builds the frontend, and builds the API Docker image on every push and pull request to `main` or `master`.
+CI runs backend tests, frontend lint + build, and Docker image build on every push/PR to main or master.
 
 ## Project Structure
 
-```
-energy-siting-optimizer/
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── backend/
-│   ├── app/
-│   │   ├── api/
-│   │   ├── models/
-│   │   │   └── siting.py          # Pydantic request/response models
-│   │   ├── services/
-│   │   │   └── optimizer.py       # Scoring logic (no HTTP code)
-│   │   ├── tests/
-│   │   │   ├── test_api.py        # HTTP endpoints and request validation
-│   │   │   ├── test_optimizer.py
-│   │   │   └── test_optimizer_bounds.py
-│   │   ├── __init__.py
-│   │   └── main.py                # FastAPI app, routes, CORS
-│   ├── .dockerignore
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   └── requirements-dev.txt       # Adds pytest
-├── docs/
-│   ├── ARCHITECTURE.md
-│   └── DECISIONS.md
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   ├── package.json
-│   └── vite.config.ts
-├── .gitignore
-└── docker-compose.yml
-```
+    energy-siting-optimizer/
+    ├── .github/workflows/ci.yml
+    ├── backend/
+    │   ├── app/
+    │   │   ├── models/siting.py
+    │   │   ├── services/optimizer.py
+    │   │   ├── tests/
+    │   │   └── main.py
+    │   ├── Dockerfile
+    │   ├── requirements.txt
+    │   └── requirements-dev.txt
+    ├── docs/
+    │   ├── ARCHITECTURE.md
+    │   └── DECISIONS.md
+    ├── frontend/
+    │   ├── src/
+    │   └── package.json
+    ├── docker-compose.yml
+    └── .gitignore
 
 ## Roadmap
 
-- Pull real solar and wind data from NREL or Open-Meteo
-- Add GIS constraints such as slope and protected land
-- Compare multiple sites side by side
-- Add a simple levelized cost of energy (LCOE) estimate
+- Live solar/wind data from NREL or Open-Meteo
+- GIS constraints (slope, protected land)
+- Multi-site comparison
+- Simple LCOE estimate
 - Deploy to AWS (App Runner or ECS)
