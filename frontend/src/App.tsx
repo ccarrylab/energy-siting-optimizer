@@ -39,6 +39,13 @@ const INITIAL_FORM: FormState = {
   grid_distance_km: '12.5',
 }
 
+// Thresholds mirror backend/app/services/optimizer.py (STRONG_CANDIDATE_MIN, MODERATE_CANDIDATE_MIN).
+const STRONG_MIN = 75
+const MODERATE_MIN = 55
+const COLOR_STRONG = '#16a34a'
+const COLOR_MODERATE = '#2563eb'
+const COLOR_LOW = '#dc2626'
+
 const NUMERIC_LABELS: Record<Exclude<keyof FormState, 'name' | 'project_type'>, string> = {
   latitude: 'Latitude',
   longitude: 'Longitude',
@@ -145,11 +152,10 @@ function App() {
     }
   }
 
-  // Colors mirror the recommendation thresholds in backend/app/services/optimizer.py
   const getScoreColor = (score: number) => {
-    if (score >= 75) return '#16a34a'
-    if (score >= 55) return '#2563eb'
-    return '#dc2626'
+    if (score >= STRONG_MIN) return COLOR_STRONG
+    if (score >= MODERATE_MIN) return COLOR_MODERATE
+    return COLOR_LOW
   }
 
   return (
@@ -220,10 +226,10 @@ function App() {
           </button>
         </form>
 
-        <div className="card results">
+        <div className="card results" aria-live="polite">
           <h2>Results</h2>
 
-          {error && <div className="error">{error}</div>}
+          {error && <div className="error" role="alert">{error}</div>}
 
           {!result && !error && (
             <p className="placeholder">Submit a site to see the scoring breakdown.</p>
