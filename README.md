@@ -1,3 +1,13 @@
+## Demo
+
+| Moderate | Strong Score |
+|----------|--------------|
+| ![Moderate](docs/screenshots/01-moderate.png) | ![Strong](docs/screenshots/02-strong-score.png) |
+
+| Weak Score (with notes) |
+|-------------------------|
+| ![Weak](docs/screenshots/03-weak-score.png) |
+
 # Energy Siting Optimizer
 
 A transparent scoring engine that evaluates renewable energy sites in seconds.
