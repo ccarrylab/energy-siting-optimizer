@@ -6,6 +6,17 @@ Provide location and resource inputs (solar irradiance, wind speed, land cost, g
 
 This is a portfolio project. The scoring model is intentionally simple and deterministic so every point can be traced to an input. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DECISIONS.md](docs/DECISIONS.md) for design choices.
 
+## Demo
+
+### Strong Score Example
+![Strong score](docs/screenshots/02-strong-score.png)
+
+### Moderate Score Example
+![Moderate score](docs/screenshots/01-moderate.png)
+
+### Weak Score Example
+![Weak score](docs/screenshots/03-weak-score.png)
+
 ## Features
 
 - Scores sites out of 100 across resource quality, land cost, and grid proximity
@@ -142,7 +153,8 @@ CI runs backend tests, frontend lint + build, and Docker image build on every pu
     │   └── requirements-dev.txt
     ├── docs/
     │   ├── ARCHITECTURE.md
-    │   └── DECISIONS.md
+    │   ├── DECISIONS.md
+    │   └── screenshots/
     ├── frontend/
     │   ├── src/
     │   └── package.json
