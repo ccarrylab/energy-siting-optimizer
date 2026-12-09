@@ -42,8 +42,8 @@ def calculate_siting_score(request: SitingRequest) -> SitingScore:
     """
     Simple deterministic scoring function.
 
-    `capacity_mw` and `elevation_m` are accepted for API compatibility but do
-    not affect the score yet. In a real system this would pull from weather
+    Unknown request fields (for example an older client's `capacity_mw`) are
+    ignored by the request model. In a real system this would pull from weather
     models, GIS layers, transmission data, etc.
     """
     resource = request.resource
@@ -63,6 +63,10 @@ def calculate_siting_score(request: SitingRequest) -> SitingScore:
         solar_part = _scaled(resource.solar_irradiance, SOLAR_FULL_IRRADIANCE, share)
         wind_part = _scaled(resource.wind_speed, WIND_FULL_SPEED, share)
         resource_score = solar_part + wind_part
+        if resource.solar_irradiance < SOLAR_NOTE_BELOW:
+            notes.append("Solar irradiance is below preferred threshold")
+        if resource.wind_speed < WIND_NOTE_BELOW:
+            notes.append("Wind speed is marginal for commercial projects")
 
     # --- Cost score (0-30 points) — lower land cost is better ---
     cost_score = max(0.0, COST_MAX - (resource.land_cost_per_acre / 1000) * COST_PENALTY_PER_1K_ACRE)

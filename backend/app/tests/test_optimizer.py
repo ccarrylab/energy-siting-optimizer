@@ -19,7 +19,6 @@ def test_strong_solar_site():
             grid_distance_km=8.0,
         ),
         project_type=ResourceType.SOLAR,
-        capacity_mw=100,
     )
 
     result = calculate_siting_score(request)
@@ -40,7 +39,6 @@ def test_marginal_site():
             grid_distance_km=42.0,
         ),
         project_type=ResourceType.SOLAR,
-        capacity_mw=50,
     )
 
     result = calculate_siting_score(request)
@@ -60,7 +58,6 @@ def test_wind_project():
             grid_distance_km=15.0,
         ),
         project_type=ResourceType.WIND,
-        capacity_mw=150,
     )
 
     result = calculate_siting_score(request)
