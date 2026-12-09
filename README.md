@@ -159,3 +159,7 @@ GIS constraints (slope, protected land)
 Multi-site comparison
 Simple LCOE estimate
 Deploy to AWS (App Runner or ECS)
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
