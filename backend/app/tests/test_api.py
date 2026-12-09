@@ -12,6 +12,7 @@ VALID_REQUEST = {
         "grid_distance_km": 8.0,
     },
     "project_type": "solar",
+    # Older clients still send capacity_mw; the API must ignore it, not reject it.
     "capacity_mw": 100,
 }
 
@@ -28,6 +29,11 @@ def test_score_valid_request():
     body = response.json()
     assert body["overall_score"] >= 75
     assert "Strong candidate" in body["recommendation"]
+
+
+def test_unknown_fields_are_ignored():
+    response = client.post("/api/v1/siting/score", json={**VALID_REQUEST, "elevation_m": 300})
+    assert response.status_code == 200
 
 
 def test_score_hybrid_request():

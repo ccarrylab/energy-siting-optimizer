@@ -91,8 +91,7 @@ curl -X POST http://localhost:8000/api/v1/siting/score \
       "land_cost_per_acre": 4500,
       "grid_distance_km": 8.0
     },
-    "project_type": "solar",
-    "capacity_mw": 100
+    "project_type": "solar"
   }'
 Example response:
 

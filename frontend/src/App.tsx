@@ -20,7 +20,6 @@ interface FormState {
   project_type: string
   latitude: string
   longitude: string
-  capacity_mw: string
   solar_irradiance: string
   wind_speed: string
   land_cost_per_acre: string
@@ -32,7 +31,6 @@ const INITIAL_FORM: FormState = {
   project_type: 'solar',
   latitude: '39.9526',
   longitude: '-75.1652',
-  capacity_mw: '75',
   solar_irradiance: '4.6',
   wind_speed: '5.8',
   land_cost_per_acre: '8500',
@@ -49,7 +47,6 @@ const COLOR_LOW = '#dc2626'
 const NUMERIC_LABELS: Record<Exclude<keyof FormState, 'name' | 'project_type'>, string> = {
   latitude: 'Latitude',
   longitude: 'Longitude',
-  capacity_mw: 'Capacity (MW)',
   solar_irradiance: 'Solar irradiance',
   wind_speed: 'Wind speed',
   land_cost_per_acre: 'Land cost',
@@ -103,7 +100,6 @@ function buildPayload(form: FormState): BuildResult {
         grid_distance_km: numbers.grid_distance_km,
       },
       project_type: form.project_type,
-      capacity_mw: numbers.capacity_mw,
     },
   }
 }
@@ -192,11 +188,6 @@ function App() {
               <option value="wind">Wind</option>
               <option value="hybrid">Hybrid</option>
             </select>
-          </label>
-
-          <label>
-            Capacity (MW)
-            <input type="number" step="any" name="capacity_mw" value={form.capacity_mw} onChange={handleChange} />
           </label>
 
           <h3>Resource Data</h3>

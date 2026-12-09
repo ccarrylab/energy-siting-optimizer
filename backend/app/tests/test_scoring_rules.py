@@ -28,7 +28,6 @@ def test_readme_example_scores_as_documented():
             grid_distance_km=8.0,
         ),
         project_type=ResourceType.SOLAR,
-        capacity_mw=100,
     )
 
     result = calculate_siting_score(request)
@@ -103,7 +102,12 @@ def test_no_notes_for_good_inputs():
     assert result.notes == []
 
 
-def test_capacity_does_not_change_score():
-    base = _request(solar=5.0, land=5000, grid=10)
-    bigger = base.model_copy(update={"capacity_mw": 500})
-    assert calculate_siting_score(base).overall_score == calculate_siting_score(bigger).overall_score
+def test_hybrid_notes_flag_weak_solar_and_wind():
+    result = calculate_siting_score(_request(ResourceType.HYBRID, solar=3.0, wind=4.5))
+    assert "Solar irradiance is below preferred threshold" in result.notes
+    assert "Wind speed is marginal for commercial projects" in result.notes
+
+
+def test_hybrid_has_no_notes_for_good_resources():
+    result = calculate_siting_score(_request(ResourceType.HYBRID, solar=6.0, wind=9.0))
+    assert result.notes == []
